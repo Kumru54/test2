@@ -1,0 +1,100 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies and build web app
+        run: |
+          npm install --legacy-peer-deps
+          npm run build
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Sync Capacitor Android
+        run: |
+          npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx --no-install cap --version
+          if [ ! -d "android" ]; then
+            npx --no-install cap add android
+          fi
+          npx --no-install cap sync android
+
+      - name: Apply TV Stick Remote & Local Server files
+        run: |
+          mkdir -p android/app/src/main/java/com/bilardo/skorboard
+          cp android-apk-kit/LocalScoreboardServer.java android/app/src/main/java/com/bilardo/skorboard/LocalScoreboardServer.java
+          cp android-apk-kit/CapacitorMainActivity.java android/app/src/main/java/com/bilardo/skorboard/MainActivity.java
+
+      - name: Configure AndroidManifest and armeabi-v7a ABI
+        run: |
+          node -e '
+            const fs = require("fs");
+
+            const manifestPath = "android/app/src/main/AndroidManifest.xml";
+            let manifest = fs.readFileSync(manifestPath, "utf8");
+            const tags = [
+              "<uses-permission android:name=\"android.permission.INTERNET\" />",
+              "<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\" />",
+              "<uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\" />",
+              "<uses-feature android:name=\"android.software.leanback\" android:required=\"false\" />",
+              "<uses-feature android:name=\"android.hardware.touchscreen\" android:required=\"false\" />"
+            ];
+            for (const tag of tags) {
+              if (!manifest.includes(tag)) {
+                manifest = manifest.replace("<application", tag + "\n    <application");
+              }
+            }
+            if (!manifest.includes("android:usesCleartextTraffic")) {
+              manifest = manifest.replace("<application", "<application\n        android:usesCleartextTraffic=\"true\"");
+            }
+            if (!manifest.includes("android.intent.category.LEANBACK_LAUNCHER")) {
+              manifest = manifest.replace(
+                "<category android:name=\"android.intent.category.LAUNCHER\" />",
+                "<category android:name=\"android.intent.category.LAUNCHER\" />\n                <category android:name=\"android.intent.category.LEANBACK_LAUNCHER\" />"
+              );
+            }
+            fs.writeFileSync(manifestPath, manifest);
+
+            const gradlePath = "android/app/build.gradle";
+            let gradle = fs.readFileSync(gradlePath, "utf8");
+            if (!gradle.includes("abiFilters")) {
+              gradle = gradle.replace(
+                /defaultConfig\s*\{/,
+                "defaultConfig {\n        ndk {\n            abiFilters \"armeabi-v7a\", \"arm64-v8a\"\n        }"
+              );
+              fs.writeFileSync(gradlePath, gradle);
+            }
+          '
+
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
+
+      - name: Build Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: skor-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
