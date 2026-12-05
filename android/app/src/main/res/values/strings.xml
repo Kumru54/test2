@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Bilardo Skor Tablosu</string>
+    <string name="title_activity_main">Bilardo Skor Tablosu</string>
+    <string name="package_name">com.studio54.bilardo</string>
+    <string name="custom_url_scheme">com.studio54.bilardo</string>
+</resources>

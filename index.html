@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bilardo Skor Tablosu — 3 Bant Karambol</title>
+    <meta
+      name="description"
+      content="3 Bant Bilardo canlı skor, seri (RUN), en yüksek seri (HR1/HR2), ortalama (AVG) ve ıstaka geçmişi takip uygulaması."
+    />
+    <meta property="og:title" content="Bilardo Skor Tablosu — 3 Bant Karambol" />
+    <meta
+      property="og:description"
+      content="3 Bant Bilardo canlı skor, seri (RUN), en yüksek seri (HR1/HR2), ortalama (AVG) ve ıstaka geçmişi takip uygulaması."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305296c'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23f4f2e8'/%3E%3Ccircle cx='22' cy='24' r='3' fill='%23d62b2b'/%3E%3Ccircle cx='42' cy='24' r='3' fill='%23d62b2b'/%3E%3Ccircle cx='32' cy='43' r='3' fill='%23d62b2b'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Barlow:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        if (typeof globalThis === 'undefined') {
+          window.globalThis = window;
+        }
+        if (!Object.hasOwn) {
+          Object.hasOwn = function (obj, prop) {
+            return Object.prototype.hasOwnProperty.call(Object(obj), prop);
+          };
+        }
+        if (!String.prototype.replaceAll) {
+          String.prototype.replaceAll = function (search, replacement) {
+            var str = String(this);
+            if (search instanceof RegExp) {
+              if (!search.global) throw new TypeError('replaceAll requires global RegExp');
+              return str.replace(search, replacement);
+            }
+            return str.split(String(search)).join(String(replacement));
+          };
+        }
+        if (!Array.prototype.at) {
+          Array.prototype.at = function (n) {
+            n = Math.trunc(n) || 0;
+            if (n < 0) n += this.length;
+            if (n < 0 || n >= this.length) return undefined;
+            return this[n];
+          };
+        }
+        if (!String.prototype.at) {
+          String.prototype.at = function (n) {
+            n = Math.trunc(n) || 0;
+            if (n < 0) n += this.length;
+            if (n < 0 || n >= this.length) return undefined;
+            return this[n];
+          };
+        }
+
+        function showBootError(label, detail) {
+          var root = document.getElementById('root');
+          if (!root || root.childElementCount > 0) return;
+          var box = document.getElementById('boot-error-box');
+          if (!box) {
+            box = document.createElement('div');
+            box.id = 'boot-error-box';
+            box.style.cssText =
+              'position:fixed;inset:0;z-index:99999;background:#05296c;color:#fff;padding:24px;font-family:sans-serif;overflow:auto;';
+            document.body.appendChild(box);
+          }
+          var p = document.createElement('p');
+          p.style.cssText = 'margin:0 0 8px;font-size:14px;color:#fde68a;';
+          p.textContent = label + ': ' + detail;
+          box.appendChild(p);
+        }
+
+        window.addEventListener('error', function (e) {
+          showBootError('JS Hatası', (e && e.message) || 'Bilinmeyen hata');
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+          var reason = e && e.reason;
+          var msg = reason && reason.message ? reason.message : String(reason || '');
+          showBootError('Başlatma Hatası', msg);
+        });
+      })();
+    </script>
+  </head>
+  <body class="bg-[#05296c] text-white antialiased selection:bg-amber-400 selection:text-slate-950">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

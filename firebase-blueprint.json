@@ -1,0 +1,111 @@
+{
+  "entities": {
+    "TableConfigDoc": {
+      "title": "TableConfigDoc",
+      "description": "Configuration and remote-control state for a single billiards table scoreboard.",
+      "type": "object",
+      "properties": {
+        "tableId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9_-]{1,24}$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "player1Name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "player2Name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "clubPrefix": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 12
+        },
+        "clubNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 6
+        },
+        "clubSuffix": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 14
+        },
+        "targetScore": {
+          "type": "number",
+          "description": "Target winning points (5-200) or null for unlimited."
+        },
+        "equalizingInning": {
+          "type": "boolean"
+        },
+        "starter": {
+          "type": "number",
+          "enum": [1, 2]
+        },
+        "shotClockEnabled": {
+          "type": "boolean"
+        },
+        "shotClockSeconds": {
+          "type": "number",
+          "description": "Shot clock duration in seconds (10-180)."
+        },
+        "decimalSeparator": {
+          "type": "string",
+          "enum": [",", "."]
+        },
+        "resetNonce": {
+          "type": "number",
+          "description": "Monotonically incremented counter when admin triggers a 0-0 match reset."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "tableId",
+        "ownerUid",
+        "updatedBy",
+        "player1Name",
+        "player2Name",
+        "clubPrefix",
+        "clubNumber",
+        "clubSuffix",
+        "targetScore",
+        "equalizingInning",
+        "starter",
+        "shotClockEnabled",
+        "shotClockSeconds",
+        "decimalSeparator",
+        "resetNonce",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/tables/{tableId}": {
+      "schema": { "$ref": "#/entities/TableConfigDoc" },
+      "description": "Live remote configuration document per billiard table, read by Android TV Stick APKs and updated by verified admins."
+    }
+  }
+}

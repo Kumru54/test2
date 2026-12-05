@@ -1,0 +1,6 @@
+{
+  "name": "Bilardo Skor Tablosu",
+  "description": "3 Bant Bilardo canlı skor, seri (RUN), en yüksek seri (HR1/HR2), ortalama (AVG) ve ıstaka geçmişi takip uygulaması.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

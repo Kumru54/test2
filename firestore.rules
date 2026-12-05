@@ -1,0 +1,192 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() &&
+        request.auth.token.email is string &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email == 'eennessakaoglu@gmail.com';
+    }
+
+    function isValidTableId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 24 &&
+        id.matches('^[A-Z0-9_\\-]+$');
+    }
+
+    function isValidTableDoc(data, tableId) {
+      return data.keys().hasAll([
+          'tableId',
+          'ownerUid',
+          'updatedBy',
+          'player1Name',
+          'player2Name',
+          'clubPrefix',
+          'clubNumber',
+          'clubSuffix',
+          'targetScore',
+          'equalizingInning',
+          'starter',
+          'shotClockEnabled',
+          'shotClockSeconds',
+          'decimalSeparator',
+          'resetNonce',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'tableId',
+          'ownerUid',
+          'updatedBy',
+          'player1Name',
+          'player2Name',
+          'clubPrefix',
+          'clubNumber',
+          'clubSuffix',
+          'targetScore',
+          'equalizingInning',
+          'starter',
+          'shotClockEnabled',
+          'shotClockSeconds',
+          'decimalSeparator',
+          'resetNonce',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.tableId is string &&
+        data.tableId == tableId &&
+        isValidTableId(data.tableId) &&
+        data.ownerUid is string &&
+        data.ownerUid.size() >= 1 &&
+        data.ownerUid.size() <= 128 &&
+        data.updatedBy is string &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedBy.size() >= 1 &&
+        data.updatedBy.size() <= 128 &&
+        data.player1Name is string &&
+        data.player1Name.size() >= 1 &&
+        data.player1Name.size() <= 24 &&
+        data.player2Name is string &&
+        data.player2Name.size() >= 1 &&
+        data.player2Name.size() <= 24 &&
+        data.clubPrefix is string &&
+        data.clubPrefix.size() <= 12 &&
+        data.clubNumber is string &&
+        data.clubNumber.size() <= 6 &&
+        data.clubSuffix is string &&
+        data.clubSuffix.size() <= 14 &&
+        (
+          data.targetScore == null ||
+          (data.targetScore is int && data.targetScore >= 5 && data.targetScore <= 200)
+        ) &&
+        data.equalizingInning is bool &&
+        (data.starter == 1 || data.starter == 2) &&
+        data.shotClockEnabled is bool &&
+        data.shotClockSeconds is int &&
+        data.shotClockSeconds >= 10 &&
+        data.shotClockSeconds <= 180 &&
+        (data.decimalSeparator == ',' || data.decimalSeparator == '.') &&
+        data.resetNonce is int &&
+        data.resetNonce >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Startup connectivity check document
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    // Live table configuration documents (zero PII stored):
+    // - Android TV Stick APKs read their specific tableId document via get/onSnapshot
+    // - Verified Admin / table owner lists, creates, updates, and deletes
+    match /tables/{tableId} {
+      allow get: if isValidTableId(tableId);
+      allow list: if isVerifiedUser() &&
+        (resource.data.ownerUid == request.auth.uid ||
+         request.auth.token.email == 'eennessakaoglu@gmail.com');
+
+      allow create: if isVerifiedUser() &&
+        isValidTableId(tableId) &&
+        isValidTableDoc(incoming(), tableId) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().resetNonce == 0;
+
+      allow update: if isVerifiedUser() &&
+        isValidTableId(tableId) &&
+        isValidTableDoc(incoming(), tableId) &&
+        (existing().ownerUid == request.auth.uid || isBootstrappedAdmin()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().tableId == existing().tableId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            incoming().resetNonce == existing().resetNonce &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'player1Name',
+              'player2Name',
+              'clubPrefix',
+              'clubNumber',
+              'clubSuffix',
+              'targetScore',
+              'equalizingInning',
+              'starter',
+              'shotClockEnabled',
+              'shotClockSeconds',
+              'decimalSeparator',
+              'updatedBy',
+              'updatedAt'
+            ])
+          ) ||
+          (
+            incoming().resetNonce == existing().resetNonce + 1 &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'player1Name',
+              'player2Name',
+              'clubPrefix',
+              'clubNumber',
+              'clubSuffix',
+              'targetScore',
+              'equalizingInning',
+              'starter',
+              'shotClockEnabled',
+              'shotClockSeconds',
+              'decimalSeparator',
+              'resetNonce',
+              'updatedBy',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidTableId(tableId) &&
+        (existing().ownerUid == request.auth.uid || isBootstrappedAdmin());
+    }
+  }
+}

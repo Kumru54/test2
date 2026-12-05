@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Barlow', system-ui, -apple-system, sans-serif;
+    background-color: #05296c;
+    margin: 0;
+  }
+}
+
+.font-display {
+  font-family: 'Archivo', 'Barlow', system-ui, sans-serif;
+}
+
+.font-score {
+  font-family: 'Barlow', 'Archivo', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scoreboard deep royal cobalt background */
+.scoreboard-canvas {
+  background: radial-gradient(circle at 50% 35%, #09398f 0%, #05296c 65%, #031d52 100%);
+}
+
+/* Metallic Silver Player 1 Banner */
+.banner-silver {
+  background: linear-gradient(
+    90deg,
+    #8c929a 0%,
+    #cfd4da 16%,
+    #f8f9fa 42%,
+    #ffffff 52%,
+    #f1f3f5 64%,
+    #c3c8cf 86%,
+    #888e96 100%
+  );
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.22), 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* Metallic Gold Player 2 Banner */
+.banner-gold {
+  background: linear-gradient(
+    90deg,
+    #9f6e00 0%,
+    #d49b00 18%,
+    #ffcf00 42%,
+    #ffe347 52%,
+    #ffcb00 66%,
+    #cf9400 86%,
+    #9b6a00 100%
+  );
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.22), 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* Glossy Cobalt Blue Scoreboard Card */
+.gloss-panel {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    #1c53aa 0%,
+    #11408e 26%,
+    #082f73 58%,
+    #04215a 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -8px 18px rgba(0, 10, 38, 0.45),
+    0 10px 24px rgba(0, 10, 35, 0.45);
+  overflow: hidden;
+}
+
+.gloss-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    158deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(255, 255, 255, 0) 40%
+  );
+  pointer-events: none;
+}
+
+/* Glossy Sub-stats Pill/Card */
+.gloss-subpanel {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    #174ca2 0%,
+    #0b357d 45%,
+    #042158 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    0 6px 16px rgba(0, 10, 35, 0.38);
+  overflow: hidden;
+}
+
+.gloss-subpanel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.06) 44%,
+    rgba(255, 255, 255, 0) 46%
+  );
+  pointer-events: none;
+}
+
+/* Metallic silver hairline divider inside center panel */
+.silver-divider {
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+}
+
+/* Recessed inning cell */
+.inning-cell {
+  background: linear-gradient(180deg, #062560 0%, #051e50 100%);
+  border: 1px solid rgba(72, 128, 224, 0.35);
+  box-shadow: inset 0 2px 4px rgba(0, 8, 28, 0.45);
+}
+
+.inning-cell-active {
+  background: linear-gradient(180deg, #0c357f 0%, #072662 100%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1px 4px rgba(255, 255, 255, 0.14);
+}
